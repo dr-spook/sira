@@ -5,6 +5,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
+import BaseButton from '@/components/BaseButton.vue'
 import CauriChip from '@/components/CauriChip.vue'
 import ModeCard from '@/components/ModeCard.vue'
 import ProgressBar from '@/components/ProgressBar.vue'
@@ -105,6 +106,11 @@ const otherModes = computed<Mode[]>(() => [
         @locked-click="championLockedOpen = true"
       />
     </div>
+    <div v-if="features.library" class="hub__library">
+      <BaseButton variant="secondary" block :to="{ name: 'library' }">
+        {{ fr.library.title }}
+      </BaseButton>
+    </div>
     <ChampionLockedModal
       v-if="features.champion"
       :open="championLockedOpen"
@@ -132,6 +138,10 @@ const otherModes = computed<Mode[]>(() => [
   display: flex;
   flex-direction: column;
   gap: var(--space-12);
+  margin-top: var(--space-24);
+}
+
+.hub__library {
   margin-top: var(--space-24);
 }
 </style>

@@ -22,7 +22,7 @@ Claude Code ne code aucune de ces tâches : quand il repère un travail hors de 
 | I1 | [CI GitHub Actions](#i1-intégration-continue--github-actions-sur-chaque-pr) | — | — | ✅ terminé (dr-spook) |
 | I2 | [Option `--prune`](#i2-option---prune-du-script-de-contenu) | — | — | — |
 | I3 | [Modale Indice et les 3 indices](#i3-modale-indice-et-branchement-des-3-indices) | `hints` | D3 | — |
-| I4 | [Bibliothèque](#i4-bibliothèque-et-son-accès-depuis-le-hub) | `library` | — | — |
+| I4 | [Bibliothèque](#i4-bibliothèque-et-son-accès-depuis-le-hub) | `library` | — | 🚧 en cours (fatao) |
 | I5 | [Mode Champion](#i5-mode-champion--logique-et-écran) | `champion` | D4, D5, D6 | — |
 | I6 | [Mode Maître](#i6-mode-maître-avec-le-format-duo) | `maitre` | I5, D5 | — |
 | I7 | [Sons](#i7-intégration-des-sons) | `sounds` | D7 | — |
@@ -531,7 +531,7 @@ Claude Code ne code aucune de ces tâches : quand il repère un travail hors de 
 
 ## I4. Bibliothèque et son accès depuis le Hub
 
-- **Pris par :** —
+- **Pris par :** fatao
 - **Maquette :** PNG 16, page 4 du PDF
 - **Interrupteur :** `library`
 - **Dépend de :** aucune tâche

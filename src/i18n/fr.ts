@@ -166,6 +166,15 @@ export const fr = {
     button: 'Jouer en Classique',
   },
 
+  library: {
+    title: 'Bibliothèque',
+    subtitle: (count: number) => `Anecdotes débloquées · ${count}`,
+    titleCard: 'Titre : Griot du Faso',
+    titleProgress: (done: number, total: number) =>
+      `${done >= total ? 'obtenu' : 'en cours'} · ${done}/${total} ${plural(total, 'région', 'régions')}`,
+    empty: 'Réussis des énigmes pour débloquer des anecdotes.',
+  },
+
   regionDone: {
     title: 'Région terminée !',
     bonusLabel: 'Cauris · bonus région',

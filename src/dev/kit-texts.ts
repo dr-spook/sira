@@ -39,6 +39,7 @@ export const kit = {
     imagesMissing: 'images absentes (npm run content pas lancé) : cases de secours',
     withPattern: 'avec bande',
     withoutPattern: 'sans bande',
+    pattern: 'bande de motif (rouge, jaune, vert)',
   },
 
   modal: {

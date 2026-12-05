@@ -7,7 +7,7 @@ export const features = {
   /** Bouton Indice et modale « Utiliser un indice » dans l'écran Question. */
   hints: false,
   /** Bibliothèque des anecdotes, et son accès depuis le Hub. */
-  library: false,
+  library: true,
   /** Écran Paramètres (son, réinitialisation). */
   settings: false,
   /** Mode Champion (sinon sa carte du Hub est verrouillée avec « Bientôt »). */

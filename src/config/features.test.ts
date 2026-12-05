@@ -22,7 +22,6 @@ describe('features', () => {
   it('garde à false les fonctionnalités pas encore livrées', () => {
     const stillOff: (keyof typeof features)[] = [
       'hints',
-      'library',
       'settings',
       'champion',
       'maitre',

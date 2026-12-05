@@ -4,6 +4,7 @@
   Le texte passe par la prop `text` ou par l'emplacement par défaut.
 -->
 <script setup lang="ts">
+import PatternBand from '@/components/PatternBand.vue'
 import { fr } from '@/i18n/fr'
 
 const {
@@ -20,7 +21,7 @@ const {
 
 <template>
   <section class="info-card">
-    <div v-if="pattern" class="info-card__pattern" aria-hidden="true" />
+    <PatternBand v-if="pattern" />
     <div class="info-card__body">
       <h3 class="info-card__title">{{ title }}</h3>
       <div class="info-card__text">
@@ -39,25 +40,6 @@ const {
   background: var(--surface-card);
   color: var(--text-high);
   text-align: left;
-}
-
-/* Blocs de 13 px rouge, jaune, vert, séparés par un trait encre de 3 px, comme sur la maquette. */
-.info-card__pattern {
-  --block: 13px;
-  --gap: 3px;
-  --step: calc(var(--block) + var(--gap));
-
-  height: 8px;
-  border-bottom: var(--border-width) solid var(--pattern-gap);
-  background: repeating-linear-gradient(
-    to right,
-    var(--pattern-red) 0 var(--block),
-    var(--pattern-gap) var(--block) var(--step),
-    var(--pattern-yellow) var(--step) calc(var(--step) + var(--block)),
-    var(--pattern-gap) calc(var(--step) + var(--block)) calc(var(--step) * 2),
-    var(--pattern-green) calc(var(--step) * 2) calc(var(--step) * 2 + var(--block)),
-    var(--pattern-gap) calc(var(--step) * 2 + var(--block)) calc(var(--step) * 3)
-  );
 }
 
 .info-card__body {

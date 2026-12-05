@@ -14,6 +14,7 @@ import InfoCard from '@/components/InfoCard.vue'
 import LetterSlot from '@/components/LetterSlot.vue'
 import LetterTile from '@/components/LetterTile.vue'
 import ModeCard from '@/components/ModeCard.vue'
+import PatternBand from '@/components/PatternBand.vue'
 import ProgressBar from '@/components/ProgressBar.vue'
 import ScreenHeader from '@/components/ScreenHeader.vue'
 import AnswerReveal from '@/components/AnswerReveal.vue'
@@ -319,6 +320,14 @@ function log(name: string) {
           <figcaption>brand</figcaption>
         </figure>
       </div>
+    </section>
+
+    <section class="kit__section">
+      <h2>PatternBand</h2>
+      <figure>
+        <PatternBand />
+        <figcaption>{{ states.pattern }}</figcaption>
+      </figure>
     </section>
 
     <section class="kit__section">
