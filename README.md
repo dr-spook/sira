@@ -95,17 +95,18 @@ Le téléphone et l'ordinateur doivent être **sur le même réseau Wi-Fi**.
 
 ## 3. Les commandes
 
-| Commande                     | À quoi elle sert                                             |
-| ---------------------------- | ------------------------------------------------------------ |
-| `npm run dev`                | Lance le jeu en développement (http://localhost:5173)        |
-| `npm run dev -- --host`      | Pareil, accessible depuis un téléphone sur le même Wi-Fi     |
-| `npm run content`            | Génère les images et `puzzles.json` depuis `content-source/` |
-| `npm run content -- --check` | Vérifie `content-source/` sans rien écrire                   |
-| `npm run test`               | Lance les tests automatiques (Vitest)                        |
-| `npm run lint`               | Vérifie le style du code et les types TypeScript             |
-| `npm run format`             | Remet en forme tous les fichiers (Prettier)                  |
-| `npm run build`              | Construit la version finale dans `dist/`                     |
-| `npm run preview`            | Sert la version finale (après `build`), pour la tester       |
+| Commande                     | À quoi elle sert                                                                                              |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `npm run dev`                | Lance le jeu en développement (http://localhost:5173)                                                         |
+| `npm run dev -- --host`      | Pareil, accessible depuis un téléphone sur le même Wi-Fi                                                      |
+| `npm run content`            | Génère les images et `puzzles.json` depuis `content-source/`                                                  |
+| `npm run content -- --check` | Vérifie `content-source/` sans rien écrire                                                                    |
+| `npm run content -- --prune` | Comme `npm run content`, et supprime les images WebP devenues inutiles (avec `--check` : les liste seulement) |
+| `npm run test`               | Lance les tests automatiques (Vitest)                                                                         |
+| `npm run lint`               | Vérifie le style du code et les types TypeScript                                                              |
+| `npm run format`             | Remet en forme tous les fichiers (Prettier)                                                                   |
+| `npm run build`              | Construit la version finale dans `dist/`                                                                      |
+| `npm run preview`            | Sert la version finale (après `build`), pour la tester                                                        |
 
 **Tester la version finale** (service worker, hors-ligne, installation) :
 
