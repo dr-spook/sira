@@ -47,6 +47,12 @@ export interface AnecdoteRow {
   unlockedAt: number
 }
 
+/** Réglage booléen sauvegardé localement, par exemple l'activation du son. */
+export interface SettingRow {
+  key: string
+  value: boolean
+}
+
 /** Version 1 du schéma. Clé primaire en premier, puis les index. */
 export const SCHEMA_V1 = {
   profile: 'id',
@@ -60,10 +66,13 @@ export class SiraDatabase extends Dexie {
   regionProgress!: EntityTable<RegionProgressRow, 'regionId'>
   history!: EntityTable<HistoryRow, 'id'>
   anecdotes!: EntityTable<AnecdoteRow, 'puzzleId'>
+  settings!: EntityTable<SettingRow, 'key'>
 
   constructor(name = 'sira') {
     super(name)
     this.version(1).stores(SCHEMA_V1)
+    // La version 1 reste intacte pour préserver les sauvegardes déjà créées.
+    this.version(2).stores({ settings: 'key' })
   }
 }
 

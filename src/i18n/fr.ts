@@ -87,6 +87,17 @@ export const fr = {
     multiplayer: { title: 'Multijoueur', subtitle: 'Duel entre amis' },
   },
 
+  settings: {
+    title: 'Paramètres',
+    sound: 'Son',
+    soundDescription: 'Activer les sons du jeu',
+    reset: 'Réinitialiser ma progression',
+    confirmTitle: 'Tout effacer ?',
+    confirmText: 'Ta progression, tes Cauris, ton historique et tes anecdotes seront supprimés.',
+    confirm: 'Effacer',
+    cancel: 'Annuler',
+  },
+
   tour: {
     title: 'Le Tour du Faso',
     subtitle: (done: number, total: number) => `Deviens Griot du Faso · ${done}/${total}`,

@@ -1,6 +1,6 @@
 # stores/
 
-Les stores **Pinia** : l'état partagé de l'app (Cauris, progression, énigme en cours…).
+Les stores **Pinia** : l'état partagé de l'app (Cauris, progression, réglages, énigme en cours…).
 
 Un store fait le lien entre trois choses :
 

@@ -1,6 +1,6 @@
 # db/
 
-Le schéma **Dexie** (IndexedDB) et ses migrations : progression, Cauris, historique des énigmes.
+Le schéma **Dexie** (IndexedDB) et ses migrations : progression, Cauris, historique des énigmes et réglages.
 
 - Tout ce qui doit survivre à la fermeture de l'app passe par ici.
 - **Jamais de localStorage** pour les données de jeu (trop petit, synchrone, peut être vidé).
