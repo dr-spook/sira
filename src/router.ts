@@ -4,6 +4,7 @@ import { features } from '@/config/features'
 import { useGameStore } from '@/stores/game'
 import { usePlayerStore } from '@/stores/player'
 import { useProgressStore } from '@/stores/progress'
+import { useSettingsStore } from '@/stores/settings'
 import HubScreen from '@/screens/HubScreen.vue'
 import SplashScreen from '@/screens/SplashScreen.vue'
 
@@ -39,6 +40,16 @@ export const routes: RouteRecordRaw[] = [
     },
   },
 ]
+
+if (features.settings) {
+  routes.push({
+    path: '/parametres',
+    name: 'settings',
+    component: () => import('@/screens/SettingsScreen.vue'),
+    // Le réglage est chargé avant que l'écran puisse afficher son état.
+    beforeEnter: () => useSettingsStore().ensureLoaded(),
+  })
+}
 
 // Pages de dev (/kit…) : en production, Vite remplace import.meta.env.DEV par false
 // et supprime ce bloc, elles ne sont pas du tout dans le build.
@@ -87,5 +98,7 @@ export const router = createRouter({
 // Avant chaque écran, la sauvegarde est chargée : aucun écran n'affiche 0 Cauri par erreur.
 router.beforeEach(async (to) => {
   if (to.meta.loadsItself) return
-  await Promise.all([usePlayerStore().ensureLoaded(), useProgressStore().ensureLoaded()])
+  const loads = [usePlayerStore().ensureLoaded(), useProgressStore().ensureLoaded()]
+  if (features.sounds) loads.push(useSettingsStore().ensureLoaded())
+  await Promise.all(loads)
 })
