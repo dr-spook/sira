@@ -18,7 +18,7 @@ Claude Code ne code aucune de ces tâches : quand il repère un travail hors de 
 | D6 | [Écran « Run terminé »](#d6-écran--run-terminé--variante-récompense-de-tagpill) | — | — | ✅ terminé (Adama) |
 | D7 | [Écran Paramètres](#d7-écran-paramètres--son-et-réinitialisation) | `settings` | — | 🚧 en cours (Aina) |
 | D8 | [Garder la sauvegarde](#d8-demander-au-navigateur-de-garder-la-sauvegarde) | `persistStorage` | — | ✅ terminé (Adama) |
-| D9 | [Icônes PWA à partir du logo](#d9-icônes-pwa-à-partir-du-logo) | — | — | — |
+| D9 | [Icônes PWA à partir du logo](#d9-icônes-pwa-à-partir-du-logo) | — | — | 🚧 en cours (fatao) |
 | I1 | [CI GitHub Actions](#i1-intégration-continue--github-actions-sur-chaque-pr) | — | — | ✅ terminé (dr-spook) |
 | I2 | [Option `--prune`](#i2-option---prune-du-script-de-contenu) | — | — | — |
 | I3 | [Modale Indice et les 3 indices](#i3-modale-indice-et-branchement-des-3-indices) | `hints` | D3 | ✅ terminé (fatao) |
@@ -387,7 +387,7 @@ Claude Code ne code aucune de ces tâches : quand il repère un travail hors de 
 
 ## D9. Icônes PWA à partir du logo
 
-- **Pris par :** —
+- **Pris par :** fatao
 - **Maquette :** `src/assets/brand/logo-sira-full.png`
 - **Interrupteur :** aucun
 - **Dépend de :** aucune tâche
