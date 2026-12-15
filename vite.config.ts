@@ -34,8 +34,28 @@ export default defineConfig({
         ],
       },
       workbox: {
-        // Les images des énigmes (public/content/) seront précachées par région, plus tard.
+        // Le code et les polices sont précachés à l'installation. Les images des énigmes
+        // (public/content/img/) sont mises en cache à la volée : voir runtimeCaching.
         globPatterns: ['**/*.{js,css,html,woff2}'],
+        runtimeCaching: [
+          {
+            // « Cache d'abord » : une image déjà vue ne se retélécharge plus. Chaque image porte le
+            // nom de son empreinte : une image modifiée change de nom, l'ancienne n'est plus demandée
+            // et finit supprimée par les limites ci-dessous (les moins utilisées partent d'abord).
+            urlPattern: /\/content\/img\/.+\.webp$/,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'sira-images',
+              // 17 régions × environ 20 images : 400 couvre tout le Tour, sans croître indéfiniment.
+              expiration: {
+                maxEntries: 400,
+                maxAgeSeconds: 60 * 60 * 24 * 90,
+                purgeOnQuotaError: true,
+              },
+              cacheableResponse: { statuses: [200] },
+            },
+          },
+        ],
       },
     }),
   ],
