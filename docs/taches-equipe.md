@@ -385,7 +385,7 @@ Claude Code ne code aucune de ces tâches : quand il repère un travail hors de 
 - [x] Navigateur sans l'API ou refus : aucune erreur.
 - [x] Le résultat n'apparaît dans la console qu'en dev.
 
-## D9. Icônes PWA à partir du logo
+ ## D9. Icônes PWA à partir du logo
 
 - **Pris par :** fatao
 - **Maquette :** `src/assets/brand/logo-sira-full.png`
