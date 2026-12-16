@@ -36,6 +36,18 @@ export default defineConfig({
       workbox: {
         // Les images des énigmes (public/content/) seront précachées par région, plus tard.
         globPatterns: ['**/*.{js,css,html,woff2}'],
+        // Les sons sont mis en cache à leur première lecture, pas au précache de l'installation.
+        runtimeCaching: [
+          {
+            urlPattern: /\/sounds\/[^/]+\.(?:webm|mp3)$/,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'sira-sounds',
+              expiration: { maxEntries: 4, maxAgeSeconds: 31536000 },
+              cacheableResponse: { statuses: [0, 200] },
+            },
+          },
+        ],
       },
     }),
   ],

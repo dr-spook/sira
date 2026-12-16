@@ -653,7 +653,7 @@ Claude Code ne code aucune de ces tâches : quand il repère un travail hors de 
 
 ## I7. Intégration des sons
 
-- **Pris par :** —
+- **Pris par :** Ainaa
 - **Maquette :** aucune
 - **Interrupteur :** `sounds`
 - **Dépend de :** tâche D7 (réglage du son)

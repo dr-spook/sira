@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
+import { setSoundsEnabled } from '@/audio/sounds'
 import { loadSettings, saveSetting } from '@/db/repository'
 
 const DEFAULT_SOUND_ENABLED = true
@@ -19,6 +20,7 @@ export const useSettingsStore = defineStore('settings', () => {
     const settings = await loadSettings()
     // Une nouvelle installation utilise la valeur par défaut jusqu'au premier choix sauvegardé.
     soundEnabled.value = settings.sound ?? DEFAULT_SOUND_ENABLED
+    setSoundsEnabled(soundEnabled.value)
     loaded.value = true
   }
 
@@ -26,6 +28,7 @@ export const useSettingsStore = defineStore('settings', () => {
     // L'interface ne change qu'après la confirmation de l'écriture dans IndexedDB.
     await saveSetting('sound', enabled)
     soundEnabled.value = enabled
+    setSoundsEnabled(enabled)
   }
 
   return { soundEnabled, loaded, load, ensureLoaded, setSoundEnabled }

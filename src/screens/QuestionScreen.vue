@@ -26,6 +26,7 @@ import { currentItem } from '@/engine/classic'
 import type { Gain, HintId } from '@/engine/config'
 import { baseGain } from '@/engine/economy'
 import { fr } from '@/i18n/fr'
+import { playSound } from '@/audio/sounds'
 import { useGameStore } from '@/stores/game'
 import { usePlayerStore } from '@/stores/player'
 import BravoModal from './BravoModal.vue'
@@ -40,6 +41,7 @@ const game = useGameStore()
 const player = usePlayerStore()
 
 const phase = ref<'answering' | 'reveal' | 'modal'>('answering')
+const submitting = ref(false)
 const hintsOpen = ref(false)
 const notEnoughOpen = ref(false)
 /** Coût de l'indice refusé faute de Cauris, passé à la modale « Pas assez de Cauris ». */
@@ -90,17 +92,18 @@ const slotState = computed(() =>
   !result.value ? 'idle' : result.value.success ? 'correct' : 'wrong',
 )
 const isPlaced = (tileId: string) => board.value?.slots.includes(tileId) ?? false
-const canValidate = computed(() => !!board.value && isBoardFull(board.value) && !game.answered)
+const canValidate = computed(
+  () => !!board.value && isBoardFull(board.value) && !game.answered && !submitting.value,
+)
 
 // --- Réponse et résultat ---
 async function choose(choiceId: string) {
-  if (game.answered) return
-  if (await game.submit(choiceId)) startReveal()
+  await submitAnswer(choiceId)
 }
 
 async function validate() {
   if (!canValidate.value) return
-  if (await game.submit()) startReveal()
+  await submitAnswer()
 }
 
 // Coût de l'indice le moins cher du format en cours (affiché sur le bouton Indice).
@@ -126,9 +129,34 @@ async function useHint(hint: HintId) {
   }
 }
 
-function startReveal() {
+async function submitAnswer(choiceId?: string) {
+  if (game.answered || submitting.value) return
+  // Le verrou évite deux validations pendant l'écriture asynchrone de la réponse.
+  submitting.value = true
+  try {
+    const answer = await game.submit(choiceId)
+    if (answer) startReveal(answer.success)
+  } finally {
+    submitting.value = false
+  }
+}
+
+function startReveal(success: boolean) {
+  playSound(success ? 'correct' : 'wrong')
   phase.value = 'reveal'
   revealTimer = setTimeout(showModal, ui.resultRevealMs)
+}
+
+function tapTile(tileId: string) {
+  if (game.answered || submitting.value || round.value?.format !== 'direct') return
+  game.tapTile(tileId)
+  playSound('tile')
+}
+
+function clearTile(index: number) {
+  if (game.answered || submitting.value || !board.value?.slots[index]) return
+  game.tapSlot(index)
+  playSound('tile')
 }
 
 function showModal() {
@@ -195,7 +223,7 @@ onBeforeUnmount(() => clearTimeout(revealTimer))
         :letter="letters[index]"
         :label="option.label"
         :state="optionState(option.id)"
-        :disabled="game.answered"
+        :disabled="game.answered || submitting"
         @select="choose(option.id)"
       />
     </div>
@@ -208,7 +236,7 @@ onBeforeUnmount(() => clearTimeout(revealTimer))
           :key="index"
           :letter="letterOf(board, tileId)"
           :state="slotState"
-          @clear="game.tapSlot(index)"
+          @clear="clearTile(index)"
         />
       </div>
       <div class="question__bank" role="group" :aria-label="fr.question.bankLabel">
@@ -219,7 +247,7 @@ onBeforeUnmount(() => clearTimeout(revealTimer))
             v-else
             :letter="tile.letter"
             :state="board.removed.includes(tile.id) ? 'disabled' : 'bank'"
-            @press="game.tapTile(tile.id)"
+            @press="tapTile(tile.id)"
           />
         </template>
       </div>

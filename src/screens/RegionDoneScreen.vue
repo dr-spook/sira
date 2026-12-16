@@ -1,6 +1,6 @@
 <!-- Région terminée (maquette 11) : bonus de région, progression, région suivante. -->
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onMounted } from 'vue'
 import BaseButton from '@/components/BaseButton.vue'
 import CauriChip from '@/components/CauriChip.vue'
 import ProgressBar from '@/components/ProgressBar.vue'
@@ -9,6 +9,7 @@ import { gameConfig } from '@/config/game'
 import { catalog } from '@/content/catalog'
 import { nextRegionId } from '@/engine/classic'
 import { fr } from '@/i18n/fr'
+import { playSound } from '@/audio/sounds'
 import { useGameStore } from '@/stores/game'
 import { useProgressStore } from '@/stores/progress'
 
@@ -27,6 +28,8 @@ const nextId = computed(() => {
   const id = nextRegionId(regionId, gameConfig)
   return id && progress.isUnlocked(id) ? id : undefined
 })
+
+onMounted(() => playSound('region-complete'))
 </script>
 
 <template>
