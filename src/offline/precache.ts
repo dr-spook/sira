@@ -9,6 +9,18 @@ export const REGIONS_AHEAD = 1
 
 const IMAGE_DIR = `${import.meta.env.BASE_URL}content/img/`
 
+/**
+ * Attend que le service worker contrôle la page. Avant, les requêtes ne passent pas par lui :
+ * les images téléchargées n'entreraient pas dans son cache. Sans service worker (`npm run dev`),
+ * la promesse ne se résout jamais, et rien n'est téléchargé.
+ */
+export function whenControlled(container: ServiceWorkerContainer): Promise<void> {
+  if (container.controller) return Promise.resolve()
+  return new Promise((resolve) => {
+    container.addEventListener('controllerchange', () => resolve(), { once: true })
+  })
+}
+
 /** Adresse d'une image d'énigme (fichier WebP généré par `npm run content`). */
 export const imageUrl = (file: string) => `${IMAGE_DIR}${file}`
 

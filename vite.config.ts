@@ -37,6 +37,9 @@ export default defineConfig({
         // Le code et les polices sont précachés à l'installation. Les images des énigmes
         // (public/content/img/) sont mises en cache à la volée : voir runtimeCaching.
         globPatterns: ['**/*.{js,css,html,woff2}'],
+        // Dès sa première activation, le service worker prend en charge la page déjà ouverte.
+        // Sans cela, à la première visite, aucune image ne passe par son cache avant un rechargement.
+        clientsClaim: true,
         runtimeCaching: [
           {
             // « Cache d'abord » : une image déjà vue ne se retélécharge plus. Chaque image porte le
