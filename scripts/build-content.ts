@@ -1,14 +1,17 @@
 // npm run content            : génère src/content/puzzles.json et public/content/img/*.webp
 // npm run content -- --check : vérifie content-source/ sans rien écrire
+// npm run content -- --prune : supprime aussi les images WebP que plus aucune énigme n'utilise
+//                              (avec --check : les liste seulement)
 import { createHash } from 'node:crypto'
 import { existsSync } from 'node:fs'
-import { mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises'
+import { mkdir, readdir, readFile, stat, unlink, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import sharp from 'sharp'
 
 import { toTiles } from '../src/engine/tiles.ts'
 import type { ImageCredit, Puzzle, PuzzleCatalog, Region } from '../src/engine/types.ts'
 import { parseMeta, type Meta } from './content/meta.ts'
+import { filesToPrune } from './content/prune.ts'
 import { matchKey, matchRegionFolder, REGIONS, slugify } from './content/regions.ts'
 
 const ROOT = path.resolve(import.meta.dirname, '..')
@@ -33,6 +36,7 @@ const SYSTEM_FILES = new Set(['thumbs.db', 'desktop.ini'])
 const GENERAL = '(général)'
 
 const checkOnly = process.argv.includes('--check')
+const pruneRequested = process.argv.includes('--prune')
 
 // ─── Rapport : erreurs et avertissements rangés par dossier ───
 
@@ -315,6 +319,27 @@ async function convertImage(hash: string, image: SourceImage): Promise<Converted
   }
 }
 
+// ─── Ménage des images inutilisées (--prune) ───
+
+interface PruneResult {
+  files: string[]
+  bytes: number
+}
+
+/** Les WebP de public/content/img/ que plus aucune énigme n'utilise. `dryRun` : on les compte sans les supprimer. */
+async function pruneImages(puzzles: Puzzle[], dryRun: boolean): Promise<PruneResult> {
+  const existing = existsSync(IMAGE_OUT_DIR) ? await readdir(IMAGE_OUT_DIR) : []
+  const referenced = puzzles.flatMap((puzzle) => puzzle.images)
+  const files = filesToPrune(existing, referenced)
+  let bytes = 0
+  for (const file of files) {
+    const fullPath = path.join(IMAGE_OUT_DIR, file)
+    bytes += (await stat(fullPath)).size
+    if (!dryRun) await unlink(fullPath)
+  }
+  return { files, bytes }
+}
+
 // ─── Rapport final ───
 
 function formatSize(bytes: number): string {
@@ -425,6 +450,17 @@ async function main(): Promise<number> {
     await writeFile(CATALOG_FILE, `${JSON.stringify(catalog, null, 2)}\n`)
   }
 
+  // Ménage : seulement si tout est valide (sinon la liste des images citées serait incomplète).
+  // Avec --check, on liste sans rien supprimer.
+  const pruned =
+    pruneRequested && errorCount === 0 ? await pruneImages(puzzles, checkOnly) : undefined
+  const pruneLines = pruned
+    ? [
+        (checkOnly ? 'À supprimer' : 'Supprimés').padEnd(16) +
+          `${pruned.files.length} fichier(s) (${formatSize(pruned.bytes)})`,
+      ]
+    : []
+
   const newImages = converted.filter((image) => image.webp).length
   printReport([
     `Régions         ${regionsWithContent.size} / ${REGIONS.length}`,
@@ -435,14 +471,21 @@ async function main(): Promise<number> {
       (willWrite
         ? ` (${newImages} converties, ${converted.length - newImages} déjà présentes)`
         : ''),
+    ...pruneLines,
     `Erreurs         ${errorCount}`,
     `Avertissements  ${warningCount}`,
   ])
+
+  if (pruned && checkOnly && pruned.files.length > 0) {
+    console.log('\nImages qui seraient supprimées avec --prune :')
+    pruned.files.forEach((file) => console.log(`  ${file}`))
+  }
 
   if (errorCount) {
     console.log(
       `\n${errorCount} erreur(s) bloquante(s) : puzzles.json et les images n'ont pas été écrits.`,
     )
+    if (pruneRequested) console.log('--prune ignoré : aucune image supprimée.')
     return 1
   }
   if (willWrite) console.log('\nÉcrit : src/content/puzzles.json et public/content/img/')
