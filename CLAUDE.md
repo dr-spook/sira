@@ -35,6 +35,7 @@ En cas de conflit non couvert : ne pas trancher seul, ouvrir une question dans l
 
 - `npm run dev` : serveur local
 - `npm run content` : reconstruit le contenu depuis `content-source/` (voir plus bas)
+- `npm run content -- --prune` : comme `npm run content`, et supprime les images WebP que plus aucune énigme n'utilise (avec `--check` : les liste sans rien supprimer)
 - `npm run test` : tests Vitest
 - `npm run lint` : ESLint + vérification des types
 - `npm run build` : build de production
