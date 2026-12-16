@@ -1,7 +1,46 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { catalog } from '@/content/catalog'
 import type { Puzzle } from '@/engine/types'
-import { imageUrl, precacheRegions, regionImageUrls, regionsToPrecache } from './precache'
+import {
+  imageUrl,
+  precacheRegions,
+  regionImageUrls,
+  regionsToPrecache,
+  whenControlled,
+} from './precache'
+
+/** Un faux `navigator.serviceWorker` : un contrôleur (ou pas) et l'événement `controllerchange`. */
+function fakeContainer(controlled: boolean) {
+  const events = new EventTarget()
+  const fake = Object.assign(events, { controller: controlled ? {} : null })
+  return {
+    container: fake as unknown as ServiceWorkerContainer,
+    /** Le service worker prend le contrôle de la page. */
+    takeControl() {
+      fake.controller = {}
+      events.dispatchEvent(new Event('controllerchange'))
+    },
+  }
+}
+
+describe('whenControlled', () => {
+  it('se résout tout de suite quand le service worker contrôle déjà la page', async () => {
+    await expect(whenControlled(fakeContainer(true).container)).resolves.toBeUndefined()
+  })
+
+  it('attend la prise de contrôle à la première visite', async () => {
+    const { container, takeControl } = fakeContainer(false)
+    let done = false
+    const waiting = whenControlled(container).then(() => (done = true))
+
+    await Promise.resolve()
+    expect(done).toBe(false)
+
+    takeControl()
+    await waiting
+    expect(done).toBe(true)
+  })
+})
 
 function puzzle(id: string, regionId: string, images: string[]): Puzzle {
   return {
