@@ -114,4 +114,24 @@ describe('store game (Classique)', () => {
     expect(await game.requestHint(hint)).toEqual({ ok: false, error: 'insufficient-cauris' })
     expect(game.round).toBe(before)
   })
+
+  it('deux indices demandés coup sur coup : chaque Cauri payé correspond à un effet', async () => {
+    const game = useGameStore()
+    const player = usePlayerStore()
+    await game.startRegion(first, 1)
+    await player.addCauris(1000)
+    const direct = game.round?.format === 'direct'
+    const hint = direct ? 'retirer_leurre' : 'eliminer_2'
+    const before = player.profile.cauris
+
+    // Sans attendre la première réponse, comme un double toucher.
+    const results = await Promise.all([game.requestHint(hint), game.requestHint(hint)])
+    const paid = results.filter((r) => r.ok).length
+
+    const round = game.round as Round
+    const effects =
+      round.format === 'direct' ? round.board.removed.length : round.choices.eliminated.length / 2
+    expect(effects).toBe(paid)
+    expect(before - player.profile.cauris).toBe(paid * gameConfig.hints[hint].cost)
+  })
 })

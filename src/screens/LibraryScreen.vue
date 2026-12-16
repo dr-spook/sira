@@ -3,7 +3,7 @@
   Une anecdote se débloque en réussissant son énigme ; un toucher sur sa ligne l'ouvre.
 -->
 <script setup lang="ts">
-import { ChevronRight, Trophy } from 'lucide-vue-next'
+import { ChevronRight, Lock, Trophy } from 'lucide-vue-next'
 import { computed, onMounted, ref } from 'vue'
 import BaseButton from '@/components/BaseButton.vue'
 import GameModal from '@/components/GameModal.vue'
@@ -56,7 +56,8 @@ onMounted(() => library.load())
     </section>
 
     <template v-if="library.loaded">
-      <ul v-if="library.unlocked.length > 0" class="library__list">
+      <p v-if="library.unlocked.length === 0" class="library__empty">{{ fr.library.empty }}</p>
+      <ul class="library__list">
         <li v-for="puzzle in library.unlocked" :key="puzzle.id">
           <button type="button" class="library__row" @click="opened = puzzle">
             <span class="library__row-text">
@@ -66,8 +67,17 @@ onMounted(() => library.load())
             <ChevronRight :size="20" aria-hidden="true" />
           </button>
         </li>
+        <!-- Anecdote pas encore gagnée : grisée, avec un cadenas, et pas touchable (maquette 16). -->
+        <li v-for="puzzle in library.locked" :key="puzzle.id">
+          <div class="library__row library__row--locked">
+            <span class="library__row-text">
+              <strong class="library__row-title">{{ fr.library.locked }}</strong>
+              <span class="library__row-region">{{ regionName(puzzle.regionId) }}</span>
+            </span>
+            <Lock :size="18" aria-hidden="true" />
+          </div>
+        </li>
       </ul>
-      <p v-else class="library__empty">{{ fr.library.empty }}</p>
     </template>
 
     <GameModal
@@ -163,6 +173,18 @@ onMounted(() => library.load())
   cursor: pointer;
 }
 
+.library__row--locked {
+  border-color: var(--border-soft);
+  box-shadow: none;
+  background: var(--surface-locked);
+  color: var(--state-locked-text);
+  cursor: default;
+}
+
+.library__row--locked .library__row-region {
+  color: var(--state-locked-text);
+}
+
 .library__row-text {
   display: flex;
   flex-direction: column;
@@ -179,7 +201,7 @@ onMounted(() => library.load())
 }
 
 .library__empty {
-  margin: var(--space-24) 0;
+  margin: 0 0 var(--space-16);
   color: var(--text-medium);
   text-align: center;
 }

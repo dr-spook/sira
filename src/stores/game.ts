@@ -146,8 +146,10 @@ export const useGameStore = defineStore('game', () => {
     if (!round.value) return { ok: false, error: 'wrong-format' }
     const result = applyHint(hint, round.value, player.profile.cauris, gameConfig, rng)
     if (result.ok) {
-      await player.spendCauris(result.value.cost)
+      // La manche change avant l'attente de la sauvegarde : un second toucher rapide voit déjà
+      // l'indice appliqué, et ne peut pas payer deux fois pour un seul effet.
       round.value = result.value.round
+      await player.spendCauris(result.value.cost)
     }
     return result
   }

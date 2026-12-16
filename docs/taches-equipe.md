@@ -22,7 +22,7 @@ Claude Code ne code aucune de ces tâches : quand il repère un travail hors de 
 | I1 | [CI GitHub Actions](#i1-intégration-continue--github-actions-sur-chaque-pr) | — | — | ✅ terminé (dr-spook) |
 | I2 | [Option `--prune`](#i2-option---prune-du-script-de-contenu) | — | — | 🚧 en cours (fatao) |
 | I3 | [Modale Indice et les 3 indices](#i3-modale-indice-et-branchement-des-3-indices) | `hints` | D3 | ✅ terminé (fatao) |
-| I4 | [Bibliothèque](#i4-bibliothèque-et-son-accès-depuis-le-hub) | `library` | — | 🚧 en cours (fatao) |
+| I4 | [Bibliothèque](#i4-bibliothèque-et-son-accès-depuis-le-hub) | `library` | — | ✅ terminé (fatao) |
 | I5 | [Mode Champion](#i5-mode-champion--logique-et-écran) | `champion` | D4, D5, D6 | — |
 | I6 | [Mode Maître](#i6-mode-maître-avec-le-format-duo) | `maitre` | I5, D5 | — |
 | I7 | [Sons](#i7-intégration-des-sons) | `sounds` | D7 | — |
@@ -562,9 +562,9 @@ Claude Code ne code aucune de ces tâches : quand il repère un travail hors de 
 **Question à trancher avec le pôle Contenu :** une même anecdote est aujourd'hui copiée dans plusieurs régions (Mossi ×9). Faut-il l'afficher une seule fois ?
 
 **Critères de fin :**
-- [ ] Une anecdote gagnée en jouant apparaît, même après fermeture de l'onglet.
-- [ ] Lignes d'au moins 44 px de haut ; une ligne verrouillée n'est pas cliquable.
-- [ ] Avec `library` à `false`, aucun accès.
+- [x] Une anecdote gagnée en jouant apparaît, même après fermeture de l'onglet.
+- [x] Lignes d'au moins 44 px de haut ; une ligne verrouillée n'est pas cliquable.
+- [x] Avec `library` à `false`, aucun accès.
 
 ## I5. Mode Champion : logique et écran
 

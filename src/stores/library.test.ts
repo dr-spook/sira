@@ -53,6 +53,17 @@ describe('useLibraryStore', () => {
     expect(library.unlocked).toHaveLength(1)
   })
 
+  it('liste comme verrouillées toutes les anecdotes pas encore gagnées', async () => {
+    await unlockAnecdote(firstId)
+    const library = useLibraryStore()
+    await library.load()
+
+    const lockedIds = library.locked.map((puzzle) => puzzle.id)
+    expect(lockedIds).toHaveLength(catalog.puzzles.length - 1)
+    expect(lockedIds).not.toContain(firstId)
+    expect(lockedIds).toContain(secondId)
+  })
+
   it('ignore une anecdote dont l’énigme n’existe plus dans le catalogue', async () => {
     await unlockAnecdote('enigme-inconnue')
     const library = useLibraryStore()

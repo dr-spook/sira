@@ -27,5 +27,11 @@ export const useLibraryStore = defineStore('library', () => {
     }),
   )
 
-  return { loaded, unlocked, load }
+  /** Les énigmes dont l'anecdote reste à gagner, dans l'ordre du catalogue. */
+  const locked = computed(() => {
+    const unlockedSet = new Set(unlockedIds.value)
+    return catalog.puzzles.filter((puzzle) => !unlockedSet.has(puzzle.id))
+  })
+
+  return { loaded, unlocked, locked, load }
 })
