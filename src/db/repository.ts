@@ -6,6 +6,7 @@ import {
   type AnecdoteRow,
   type HistoryRow,
   type ProfileRow,
+  type SettingRow,
   type SiraDatabase,
 } from './database'
 
@@ -69,4 +70,31 @@ export async function unlockAnecdote(
 
 export async function listAnecdotes(db: SiraDatabase = defaultDb): Promise<AnecdoteRow[]> {
   return db.anecdotes.orderBy('puzzleId').toArray()
+}
+
+/** Renvoie les réglages sous forme de dictionnaire indexé par leur clé. */
+export async function loadSettings(db: SiraDatabase = defaultDb): Promise<Record<string, boolean>> {
+  const rows = await db.settings.toArray()
+  return Object.fromEntries(rows.map(({ key, value }) => [key, value]))
+}
+
+export async function saveSetting(
+  key: string,
+  value: SettingRow['value'],
+  db: SiraDatabase = defaultDb,
+): Promise<void> {
+  await db.settings.put({ key, value })
+}
+
+/** Efface la partie sans toucher aux réglages de l'application. */
+export async function resetProgress(db: SiraDatabase = defaultDb): Promise<void> {
+  // Une transaction évite de laisser une partie partiellement réinitialisée en cas d'erreur.
+  await db.transaction('rw', db.profile, db.regionProgress, db.history, db.anecdotes, async () => {
+    await Promise.all([
+      db.profile.clear(),
+      db.regionProgress.clear(),
+      db.history.clear(),
+      db.anecdotes.clear(),
+    ])
+  })
 }

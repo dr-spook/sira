@@ -6,10 +6,13 @@ import { SCHEMA_V1, SiraDatabase } from './database'
 import {
   addHistory,
   listAnecdotes,
+  loadSettings,
   loadProfile,
   loadRegionProgress,
+  resetProgress,
   saveProfile,
   saveRegionProgress,
+  saveSetting,
   solvedPuzzleIds,
   unlockAnecdote,
 } from './repository'
@@ -20,6 +23,13 @@ const opened: Dexie[] = []
 function freshDb(): SiraDatabase {
   const db = new SiraDatabase(`sira-test-${++counter}`)
   opened.push(db)
+  return db
+}
+
+function freshV1Db(): Dexie {
+  const db = new Dexie(`sira-test-${++counter}`)
+  opened.push(db)
+  db.version(1).stores(SCHEMA_V1)
   return db
 }
 
@@ -83,17 +93,76 @@ describe('progression, historique, anecdotes', () => {
     await unlockAnecdote('oubri--mossi', db)
     expect(await listAnecdotes(db)).toEqual([first])
   })
+
+  it('réinitialise toute la progression sans effacer les réglages', async () => {
+    const db = freshDb()
+    await saveProfile({ cauris: 120, points: 90, streak: 4 }, db)
+    await saveRegionProgress({ guiriko: { status: 'done', successes: 3 } }, db)
+    await addHistory(
+      { puzzleId: 'oubri--mossi', mode: 'classique', format: 'carre', success: true, date: 5 },
+      db,
+    )
+    await unlockAnecdote('oubri--mossi', db)
+    await saveSetting('sound', false, db)
+
+    await resetProgress(db)
+
+    expect(await loadProfile(db)).toEqual({ cauris: 0, points: 0, streak: 0 })
+    expect(await loadRegionProgress(db)).toEqual({})
+    expect(await db.history.count()).toBe(0)
+    expect(await listAnecdotes(db)).toEqual([])
+    expect(await loadSettings(db)).toEqual({ sound: false })
+  })
+
+  it('sauvegarde et recharge un réglage après réouverture de la base', async () => {
+    const db = freshDb()
+    await saveSetting('sound', false, db)
+    db.close()
+
+    const reopened = new SiraDatabase(db.name)
+    opened.push(reopened)
+    expect(await loadSettings(reopened)).toEqual({ sound: false })
+  })
 })
 
 describe('migration', () => {
+  it('ajoute les réglages en version 2 sans perdre les données v1', async () => {
+    const v1 = new Dexie(`sira-test-${++counter}`)
+    opened.push(v1)
+    v1.version(1).stores(SCHEMA_V1)
+    await v1.open()
+    await v1.table('profile').put({ id: 'me', cauris: 120, points: 90, streak: 4 })
+    await v1.table('regionProgress').put({
+      regionId: 'guiriko',
+      status: 'done',
+      successes: 3,
+    })
+    v1.close()
+
+    const v2 = new SiraDatabase(v1.name)
+    opened.push(v2)
+    await v2.open()
+
+    expect(v2.verno).toBe(2)
+    expect(await loadProfile(v2)).toEqual({ cauris: 120, points: 90, streak: 4 })
+    expect(await loadRegionProgress(v2)).toEqual({
+      guiriko: { status: 'done', successes: 3 },
+    })
+    expect(await v2.settings.count()).toBe(0)
+  })
+
   it('une version 2 qui ajoute une table garde toutes les données de la version 1', async () => {
-    const v1 = freshDb()
-    await saveProfile({ cauris: 120, points: 90, streak: 4 }, v1)
-    await addHistory(
-      { puzzleId: 'oubri--mossi', mode: 'classique', format: 'carre', success: true, date: 5 },
-      v1,
-    )
-    await unlockAnecdote('oubri--mossi', v1)
+    const v1 = freshV1Db()
+    await v1.open()
+    await v1.table('profile').put({ id: 'me', cauris: 120, points: 90, streak: 4 })
+    await v1.table('history').add({
+      puzzleId: 'oubri--mossi',
+      mode: 'classique',
+      format: 'carre',
+      success: true,
+      date: 5,
+    })
+    await v1.table('anecdotes').put({ puzzleId: 'oubri--mossi', unlockedAt: 1 })
     v1.close()
 
     // Ce que fera une future version : même schéma v1, plus une version 2 avec une table en plus.
@@ -117,8 +186,9 @@ describe('migration', () => {
   })
 
   it('une version 2 avec une fonction upgrade peut transformer les anciennes lignes', async () => {
-    const v1 = freshDb()
-    await saveProfile({ cauris: 50, points: 0, streak: 0 }, v1)
+    const v1 = freshV1Db()
+    await v1.open()
+    await v1.table('profile').put({ id: 'me', cauris: 50, points: 0, streak: 0 })
     v1.close()
 
     const v2 = new Dexie(v1.name)
