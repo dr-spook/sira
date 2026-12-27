@@ -109,6 +109,10 @@ describe('écran Paramètres', () => {
     const player = usePlayerStore()
     const progress = useProgressStore()
     await Promise.all([player.ensureLoaded(), progress.ensureLoaded()])
+    // Une partie laissée ouverte avant d'aller dans les Paramètres.
+    const game = useGameStore()
+    await game.startRegion(firstRegion)
+    expect(game.run).not.toBeNull()
     expect(player.profile.cauris).toBe(120)
     expect(progress.regions[firstRegion]?.status).toBe('done')
 
@@ -132,6 +136,8 @@ describe('écran Paramètres', () => {
     expect(await db.anecdotes.count()).toBe(0)
     expect(player.profile).toEqual({ cauris: 0, points: 0, streak: 0 })
     expect(progress.regions[firstRegion]?.status).toBe('in-progress')
+    expect(game.run).toBeNull()
+    expect(game.round).toBeNull()
     expect(router.currentRoute.value.name).toBe('hub')
     wrapper.unmount()
   })

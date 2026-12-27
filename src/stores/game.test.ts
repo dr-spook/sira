@@ -98,6 +98,21 @@ describe('store game (Classique)', () => {
     expect(game.round).not.toBe(before)
   })
 
+  it('reset oublie la partie en cours', async () => {
+    const game = useGameStore()
+    await game.startRegion(first, 42)
+    await answer(game, false)
+    expect(game.run).not.toBeNull()
+
+    game.reset()
+
+    expect(game.run).toBeNull()
+    expect(game.round).toBeNull()
+    expect(game.seed).toBeNull()
+    expect(game.lastResult).toBeNull()
+    expect(game.answered).toBe(false)
+  })
+
   it('même graine, même tirage de la région', async () => {
     const game = useGameStore()
     await game.startRegion(first, 42)

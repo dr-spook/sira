@@ -7,11 +7,13 @@ import ScreenHeader from '@/components/ScreenHeader.vue'
 import { features } from '@/config/features'
 import { fr } from '@/i18n/fr'
 import { resetProgress } from '@/db/repository'
+import { useGameStore } from '@/stores/game'
 import { usePlayerStore } from '@/stores/player'
 import { useProgressStore } from '@/stores/progress'
 import { useSettingsStore } from '@/stores/settings'
 
 const router = useRouter()
+const game = useGameStore()
 const player = usePlayerStore()
 const progress = useProgressStore()
 const settings = useSettingsStore()
@@ -19,6 +21,8 @@ const confirmationOpen = ref(false)
 
 async function confirmReset() {
   await resetProgress()
+  // La partie gardée en mémoire est oubliée : « Continuer » ne doit pas reprendre l'ancienne.
+  game.reset()
   // Le Hub relit les stores afin d'afficher immédiatement la partie réinitialisée.
   await Promise.all([player.load(), progress.load()])
   confirmationOpen.value = false
