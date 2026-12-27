@@ -205,6 +205,16 @@ export const useGameStore = defineStore('game', () => {
     return lastResult.value
   }
 
+  /** Oublie la partie en cours (après « Réinitialiser ma progression ») : rien ne peut être repris. */
+  function reset() {
+    run.value = null
+    round.value = null
+    seed.value = null
+    error.value = null
+    lastResult.value = null
+    previousRounds.clear()
+  }
+
   /** Passe à l'énigme suivante de la file (après la modale Bravo ou Presque). */
   function next() {
     if (run.value && !isRegionComplete(run.value)) prepareRound()
@@ -224,5 +234,6 @@ export const useGameStore = defineStore('game', () => {
     requestHint,
     submit,
     next,
+    reset,
   }
 })
