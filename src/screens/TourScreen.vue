@@ -14,7 +14,7 @@ import { gameConfig } from '@/config/game'
 import { catalog } from '@/content/catalog'
 import { currentRegionId, regionTarget } from '@/engine/classic'
 import { fr } from '@/i18n/fr'
-import { precacheRegions, regionsToPrecache } from '@/offline/precache'
+import { precacheRegions, regionsToPrecache, whenControlled } from '@/offline/precache'
 import { usePlayerStore } from '@/stores/player'
 import { useProgressStore } from '@/stores/progress'
 
@@ -104,11 +104,11 @@ onMounted(async () => {
 })
 
 // Précache hors-ligne : les images de la région en cours et de la suivante, en tâche de fond,
-// dès que le service worker est prêt. Avec `npm run dev`, il n'y en a pas : rien ne se passe.
+// dès que le service worker contrôle la page. Avec `npm run dev`, il n'y en a pas : rien ne se passe.
 onMounted(async () => {
   const regionId = current.value
   if (!regionId || !('serviceWorker' in navigator)) return
-  await navigator.serviceWorker.ready
+  await whenControlled(navigator.serviceWorker)
   void precacheRegions(regionsToPrecache(regionId, gameConfig.classique.regionOrder))
 })
 
